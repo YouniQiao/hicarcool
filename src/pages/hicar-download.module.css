@@ -364,3 +364,75 @@
     padding: 2rem 1.5rem;
   }
 }
+/* 下载 HiCar 模拟器（Windows / macOS 两个按钮） */
+.simulatorButtons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem;
+  justify-content: center;
+  margin-top: 2.5rem;
+}
+
+.simulatorBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35rem;
+  min-width: 240px;
+  padding: 1.5rem 2.5rem;
+  border-radius: 14px;
+  background: #0070f3;
+  color: #fff;
+  text-decoration: none;
+  box-shadow: 0 6px 18px rgba(0, 112, 243, 0.22);
+  transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+}
+
+.simulatorBtn:hover {
+  background: #0060d0;
+  color: #fff;
+  text-decoration: none;
+  transform: translateY(-2px);
+  box-shadow: 0 10px 24px rgba(0, 112, 243, 0.3);
+}
+
+.simulatorOs {
+  font-size: 1.35rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.simulatorText {
+  font-size: 0.95rem;
+  opacity: 0.92;
+}
+
+@media (max-width: 768px) {
+  .simulatorBtn {
+    min-width: 100%;
+  }
+}
+
+.simulatorDesc {
+  max-width: 720px;
+  margin: 1rem auto 0;
+  text-align: center;
+  font-size: 0.95rem;
+  line-height: 1.75;
+  color: var(--ifm-color-emphasis-700);
+}
+
+.simulatorLink {
+  display: table;
+  margin: 1.5rem auto 0;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: var(--ifm-color-primary);
+  text-decoration: none;
+}
+
+.simulatorLink:hover {
+  color: var(--ifm-color-primary-dark);
+  text-decoration: underline;
+}

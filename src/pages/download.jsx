@@ -8,6 +8,7 @@ import styles from './hicar-download.module.css';
 export default function HiCarDownload() {
   const {siteConfig} = useDocusaurusContext();
   const docsVehicleUrl = useBaseUrl('/docs/vehicle');
+  const simulatorDocsUrl = useBaseUrl('/docs/device-simulator');
 
   
   return (
@@ -27,6 +28,38 @@ export default function HiCarDownload() {
             </p>
           </div> 
         </div> 
+      </div>
+
+      <div className={styles.instructionsSection}>
+        <div className="container">
+          <div className={styles.instructionsContent}>
+            <h2 className={styles.instructionsTitle}><Translate>下载</Translate><span className={styles.highlight}><Translate>HiCar</Translate></span><Translate>模拟器</Translate></h2>
+            <p className={styles.simulatorDesc}>
+              <Translate>在电脑上模拟 HiCar 车机环境，连接手机即可调试和体验 HiCar 应用。鸿蒙 7.0 及以上可直接使用鼠标操控，鸿蒙 6.x 及以下需使用 HiCar 触控板。</Translate>
+            </p>
+            <div className={styles.simulatorButtons}>
+              <a
+                className={styles.simulatorBtn}
+                href="https://tool.hicar.cool/HiCarSimulator-win.zip"
+                target="_blank"
+                rel="noopener noreferrer">
+                <span className={styles.simulatorOs}>Windows</span>
+                <span className={styles.simulatorText}><Translate>下载 Windows 版本</Translate></span>
+              </a>
+              <a
+                className={styles.simulatorBtn}
+                href="https://tool.hicar.cool/HiCarSimulator-Mac.zip"
+                target="_blank"
+                rel="noopener noreferrer">
+                <span className={styles.simulatorOs}>macOS</span>
+                <span className={styles.simulatorText}><Translate>下载 macOS 版本</Translate></span>
+              </a>
+            </div>
+            <a href={simulatorDocsUrl} className={styles.simulatorLink}>
+              <Translate>查看模拟器使用教程</Translate> →
+            </a>
+          </div>
+        </div>
       </div>
 
       <div className={styles.instructionsSection}>
@@ -296,6 +329,7 @@ export default function HiCarDownload() {
           </div>
         </div>
       </div>
+
     </Layout>
   );
 }

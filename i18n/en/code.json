@@ -636,10 +636,10 @@
     "message": "Head Unit Side HiCar"
   },
   "下载": {
-    "message": "Download"
+    "message": "Download "
   },
   "应用": {
-    "message": "App"
+    "message": " App"
   },
   "最新版本": {
     "message": "Latest Version"
@@ -1533,5 +1533,20 @@
   },
   "Next HiCar版本更新至7.0.2.306正式版本": {
     "message": "Next HiCar updated to 7.0.2.306 (Stable Version)"
+  },
+  "下载 Windows 版本": {
+    "message": "Download for Windows"
+  },
+  "下载 macOS 版本": {
+    "message": "Download for macOS"
+  },
+  "模拟器": {
+    "message": " Simulator"
+  },
+  "在电脑上模拟 HiCar 车机环境，连接手机即可调试和体验 HiCar 应用。鸿蒙 7.0 及以上可直接使用鼠标操控，鸿蒙 6.x 及以下需使用 HiCar 触控板。": {
+    "message": "Simulate a HiCar head unit on your computer — connect your phone to debug and try HiCar apps. On HarmonyOS 7.0 and later you can use a mouse directly; on HarmonyOS 6.x and earlier you need the HiCar touchpad."
+  },
+  "查看模拟器使用教程": {
+    "message": "View the simulator guide"
   }
 }
