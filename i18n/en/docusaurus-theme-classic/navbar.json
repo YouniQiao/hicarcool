@@ -66,5 +66,8 @@
   "item.label.官网信息": {
     "message": "Official Info",
     "description": "Navbar item with label 官网信息"
+  },
+  "item.label.设备模拟器": {
+    "message": "Device Simulator"
   }
 }

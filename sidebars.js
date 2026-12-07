@@ -259,6 +259,13 @@ const sidebars = {
     },
   ],
 
+  simulatorSidebar: [
+    'device-simulator/index',
+    'device-simulator/install',
+    'device-simulator/usage',
+    'device-simulator/touchpad',
+  ],
+
   faqSidebar: [
     'faq/intro',
   ],

@@ -131,6 +131,11 @@ const config = {
                 type: 'docSidebar',
                 sidebarId: 'deviceSidebar',
                 label: '设备说明',
+              },
+              {
+                type: 'docSidebar',
+                sidebarId: 'simulatorSidebar',
+                label: '设备模拟器',
               },   
             ],
           },
