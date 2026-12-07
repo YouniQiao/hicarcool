@@ -16,6 +16,21 @@ export default function ContentUpdates() {
 
   const updates = [
     {
+      date: "2026-12-08",
+      items: [
+        {
+          text: translate({message: "新增「设备模拟器」使用文档：模拟器软件下载与 HiCar 调试包安装、模拟器使用步骤、HiCar 触控板操作"}),
+          link: "/docs/device-simulator",
+          category: "网站页面"
+        },
+        {
+          text: translate({message: "下载页新增「下载HiCar模拟器」区块，提供 Windows / macOS 安装包下载，并附使用说明与教程入口"}),
+          link: "/download",
+          category: "网站页面"
+        },
+      ]
+    },
+    {
       date: "2026-11-14",
       items: [
         {

@@ -1548,5 +1548,11 @@
   },
   "查看模拟器使用教程": {
     "message": "View the simulator guide"
+  },
+  "新增「设备模拟器」使用文档：模拟器软件下载与 HiCar 调试包安装、模拟器使用步骤、HiCar 触控板操作": {
+    "message": "Added the Device Simulator guide: downloading the simulator and installing the HiCar debug package, using the simulator, and the HiCar touchpad"
+  },
+  "下载页新增「下载HiCar模拟器」区块，提供 Windows / macOS 安装包下载，并附使用说明与教程入口": {
+    "message": "Added a Download HiCar Simulator section to the download page, with Windows / macOS packages, a short description and a link to the guide"
   }
 }
