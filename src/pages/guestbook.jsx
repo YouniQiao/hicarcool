@@ -52,6 +52,7 @@ export default function Guestbook() {
   useEffect(() => {
     let cancelled = false;
     let poll = null;
+    let cleanupTheme = null;
     const loadScript = (src) =>
       new Promise((res, rej) => {
         if (document.querySelector(`script[src="${src}"]`)) return res();
@@ -98,6 +99,21 @@ export default function Guestbook() {
         artalkRef.current.on('mounted', () => setReady(true));
       }
       setTimeout(() => setReady(true), 4000);
+
+      // 同步 Docusaurus 主题切换 → 挂件（darkMode:'auto' 只认系统 prefers-color-scheme ✗，不认 data-theme ✗）
+      const syncDark = () => {
+        const dark = document.documentElement.getAttribute('data-theme') === 'dark';
+        try {
+          artalkRef.current && artalkRef.current.setDarkMode(dark);
+        } catch (e) {
+          /* ignore */
+        }
+      };
+      syncDark();
+      const themeObs = new MutationObserver(syncDark);
+      themeObs.observe(document.documentElement, {attributes: true, attributeFilter: ['data-theme']});
+      cleanupTheme = () => themeObs.disconnect();
+
     // 匿名留言无需填写邮箱：给空的 .atk-email 预填占位邮箱（由昵称派生，同时决定 Gravatar 种子）
     const fillPlaceholderEmail = (forceNick) => {
       const root = rootRef.current;
@@ -157,6 +173,7 @@ export default function Guestbook() {
     return () => {
       cancelled = true;
       if (poll) clearInterval(poll);
+      if (cleanupTheme) cleanupTheme();
       if (root) root.removeEventListener('click', onCaptureClick, true);
       if (artalkRef.current && artalkRef.current.destroy) artalkRef.current.destroy();
     };
