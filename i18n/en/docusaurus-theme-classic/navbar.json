@@ -69,5 +69,8 @@
   },
   "item.label.设备模拟器": {
     "message": "Device Simulator"
+  },
+  "item.label.留言板": {
+    "message": "Guestbook"
   }
 }

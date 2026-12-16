@@ -120,6 +120,16 @@ export default function Guestbook() {
         const vis = !!el && el.offsetParent !== null;
         setAnonMode((prev) => (prev === vis ? prev : vis));
         if (vis) fillPlaceholderEmail();
+        // 把「头像 by gravatar.cn」注入挂件底部（与 Powered By Artalk 同一行右侧）
+        const footer = rootRef.current.querySelector('.atk-list-footer');
+        if (footer && !footer.querySelector('.gb-avatar-credit')) {
+          const span = document.createElement('span');
+          span.className = 'gb-avatar-credit';
+          span.innerHTML =
+            (locale === 'en' ? 'Avatars by ' : '头像 by ') +
+            '<a href="https://gravatar.cn" target="_blank" rel="noopener noreferrer">gravatar.cn</a>';
+          footer.appendChild(span);
+        }
         // 从「账号登录」切回来 → 自动弹出登录弹窗
         try {
           if (sessionStorage.getItem('gbOpenLogin') === '1') {
@@ -304,12 +314,6 @@ export default function Guestbook() {
             </div>
           )}
           <div className={styles.artalk} ref={rootRef} id="artalk-comments" />
-          <p className={styles.credit}>
-            <Translate>头像 by</Translate>{' '}
-            <a href="https://gravatar.cn" target="_blank" rel="noopener noreferrer">
-              gravatar.cn
-            </a>
-          </p>
         </div>
       </div>
     </Layout>

@@ -214,19 +214,28 @@
   color: var(--ifm-color-emphasis-700);
 }
 
-/* 头像署名（gravatar.cn 链接） */
-.credit {
-  margin: 1rem 0 0;
-  text-align: center;
-  font-size: 0.8rem;
-  color: var(--ifm-color-emphasis-600);
+
+/* 挂件底部：Powered By Artalk（左） + 头像 by gravatar.cn（右）同一行 */
+:global(#artalk-comments) :global(.atk-list-footer) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
 }
 
-.credit a {
+:global(#artalk-comments) :global(.atk-list-footer) :global(.gb-avatar-credit) {
+  font-size: 0.8rem;
+  color: var(--ifm-color-emphasis-600);
+  margin-left: auto;
+  text-align: right;
+}
+
+:global(#artalk-comments) :global(.atk-list-footer) :global(.gb-avatar-credit) a {
   color: var(--ifm-color-primary);
   text-decoration: none;
 }
 
-.credit a:hover {
+:global(#artalk-comments) :global(.atk-list-footer) :global(.gb-avatar-credit) a:hover {
   text-decoration: underline;
 }

@@ -148,6 +148,7 @@ const config = {
           //   label: '周边设备',
           // },
           {to: '/update', label: '更新记录', position: 'left'},
+          {to: '/guestbook', label: '留言板', position: 'left'},
           //{
           //  type: 'docSidebar',
           //  sidebarId: 'faqSidebar',
