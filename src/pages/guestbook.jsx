@@ -76,6 +76,11 @@ export default function Guestbook() {
         sendBtn: locale === 'en' ? 'Send' : '发送',
         pagination: {pageSize: 20, readMore: true, autoLoad: false},
         avatarURLBuilder: (c) => {
+          // 登录用户（邮箱已验证）→ 用邮箱对应的 Gravatar/QQ 头像（Artalk 默认逻辑：mirror + email_encrypted + params）
+          if (c.is_verified && c.email_encrypted) {
+            return `https://cravatar.cn/avatar/${c.email_encrypted}?d=identicon`;
+          }
+          // 匿名访客 → 用昵称做种子的 DiceBear 头像
           const seed = encodeURIComponent(c.nick || ('u' + c.id));
           return `https://api.dicebear.com/9.x/thumbs/svg?seed=${seed}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`;
         },
