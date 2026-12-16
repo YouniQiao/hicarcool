@@ -1,0 +1,163 @@
+.pageWrap {
+  padding: 3rem 0 4rem;
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.heroTitle {
+  font-size: 2.2rem;
+  font-weight: 700;
+  margin-bottom: 0.6rem;
+}
+
+.heroDesc {
+  color: var(--ifm-color-emphasis-700);
+  font-size: 1rem;
+  margin-bottom: 0;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: 1.5rem;
+}
+
+.searchForm {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.searchInput {
+  width: 260px;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+  background: var(--ifm-background-surface-color);
+  color: var(--ifm-font-color-base);
+  font-size: 0.95rem;
+}
+
+.searchInput:focus {
+  outline: none;
+  border-color: var(--ifm-color-primary);
+  box-shadow: 0 0 0 3px rgba(0, 145, 90, 0.12);
+}
+
+.btn {
+  padding: 0.55rem 1rem;
+  border: none;
+  border-radius: 8px;
+  background: var(--ifm-color-primary);
+  color: #fff;
+  font-size: 0.92rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: filter 0.15s ease;
+}
+
+.btn:hover {
+  filter: brightness(0.93);
+  color: #fff;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.btnGhost {
+  padding: 0.55rem 1rem;
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--ifm-font-color-base);
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+
+.searchBox {
+  border: 1px solid var(--ifm-color-emphasis-300);
+  border-radius: 12px;
+  padding: 1rem 1.2rem;
+  margin-bottom: 1.6rem;
+  background: var(--ifm-background-surface-color);
+}
+
+.searchTitle {
+  font-weight: 600;
+  margin-bottom: 0.6rem;
+}
+
+.searchCount {
+  color: var(--ifm-color-emphasis-700);
+  font-weight: 400;
+  font-size: 0.9rem;
+}
+
+.searchEmpty {
+  color: var(--ifm-color-emphasis-700);
+  margin: 0;
+}
+
+.searchList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.searchItem {
+  padding: 0.6rem 0;
+  border-top: 1px solid var(--ifm-color-emphasis-200);
+}
+
+.searchItem:first-child {
+  border-top: none;
+}
+
+.searchNick {
+  font-weight: 600;
+  margin-right: 0.6rem;
+}
+
+.searchDate {
+  color: var(--ifm-color-emphasis-600);
+  font-size: 0.82rem;
+}
+
+.searchContent {
+  margin-top: 0.25rem;
+  line-height: 1.6;
+  word-break: break-word;
+}
+
+.searchContent p {
+  margin: 0.25rem 0;
+}
+
+.searchContent img {
+  max-width: 100%;
+}
+
+.artalk {
+  min-height: 420px;
+}
+
+
+/* 留言板：邮箱无需用户填写（发送时自动补占位邮箱 ✓）→ 隐藏输入框 */
+:global(#artalk-comments) :global(.atk-email) {
+  display: none !important;
+}
+
+/* Artalk 主色跟站点绿（可选 ✓）*/
+:global(#artalk-comments) {
+  --at-color-main: var(--ifm-color-primary);
+}

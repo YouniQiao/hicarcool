@@ -1,0 +1,230 @@
+import React, {useEffect, useMemo, useRef, useState} from 'react';
+import Layout from '@theme/Layout';
+import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
+import useBaseUrl from '@docusaurus/useBaseUrl';
+import Translate, {translate} from '@docusaurus/Translate';
+import styles from './guestbook.module.css';
+
+const SITE_NAME = 'hicar.cool 留言板';
+const PAGE_KEY = '/guestbook';
+
+const NICK_ZH = [
+  '爱开车的松鼠', '路过的柴犬', '听歌的橘猫', '开夜车的猫头鹰', '悄悄话刺猬',
+  '导航员海豚', '喝咖啡的企鹅', '慢半拍考拉', '飘过的云朵', '喜欢晚风的鹿',
+  '兜风的柯基', '看路的浣熊', '追光的萤火虫', '加满油的乌龟', '听电台的鲸鱼',
+  '迷路的羊驼', '会唱歌的蛙', '熬夜的熊猫', '可靠的狐狸', '开快车的兔子',
+  '爱导航的白鹭', '摸鱼的猫', '认真看路的鹰', '雨天里的兔子', '逛逛的蜗牛',
+];
+
+const NICK_EN = [
+  'Driving Squirrel', 'Night Owl', 'Singing Penguin', 'Roadwise Cat', 'Happy Corgi',
+  'Chill Koala', 'Sunny Otter', 'Lost Alpaca', 'Radio Whale', 'Curious Raccoon',
+  'Late-night Panda', 'Careful Fox', 'Fast Turtle', 'Cloudy Sheep', 'Wandering Bear',
+];
+
+function pickNick(locale) {
+  const pool = locale === 'en' ? NICK_EN : NICK_ZH;
+  return pool[Math.floor(Math.random() * pool.length)];
+}
+
+function artalkServer() {
+  if (typeof window === 'undefined') return 'https://artalk.hicar.cool';
+  const h = window.location.hostname;
+  if (h === 'localhost' || h === '127.0.0.1') return 'http://localhost:8086';
+  return 'https://artalk.hicar.cool';
+}
+
+export default function Guestbook() {
+  const {i18n} = useDocusaurusContext();
+  const locale = i18n && i18n.currentLocale === 'en' ? 'en' : 'zh-CN';
+  const artalkRef = useRef(null);
+  const rootRef = useRef(null);
+  const [q, setQ] = useState('');
+  const [results, setResults] = useState(null);
+  const [searching, setSearching] = useState(false);
+
+  const artalkJs = useBaseUrl('/js/artalk/Artalk.iife.js');
+  const artalkCss = useBaseUrl('/js/artalk/Artalk.css');
+
+  useEffect(() => {
+    let cancelled = false;
+    const loadScript = (src) =>
+      new Promise((res, rej) => {
+        if (document.querySelector(`script[src="${src}"]`)) return res();
+        const el = document.createElement('script');
+        el.src = src;
+        el.async = true;
+        el.onload = () => res();
+        el.onerror = () => rej(new Error('failed to load ' + src));
+        document.head.appendChild(el);
+      });
+    (async () => {
+      await loadScript(artalkJs);
+      if (cancelled) return;
+      const Artalk = window.Artalk;
+      artalkRef.current = Artalk.init({
+        el: rootRef.current,
+        pageKey: PAGE_KEY,
+        pageTitle: 'Guestbook',
+        site: SITE_NAME,
+        server: artalkServer(),
+        locale: locale === 'en' ? 'en' : 'zh-CN',
+        darkMode: 'auto',
+        versionCheck: false,
+        placeholder: locale === 'en' ? 'Say something… (Markdown supported)' : '说点什么吧…（支持 Markdown）',
+        noComment: locale === 'en' ? 'No messages yet — be the first!' : '还没有留言，来坐第一个沙发吧～',
+        sendBtn: locale === 'en' ? 'Send' : '发送',
+        pagination: {pageSize: 20, readMore: true, autoLoad: false},
+        avatarURLBuilder: (c) => {
+          const seed = encodeURIComponent(c.nick || ('u' + c.id));
+          return `https://api.dicebear.com/9.x/thumbs/svg?seed=${seed}&backgroundColor=b6e3f4,c0aede,d1d4f9,ffd5dc,ffdfbf`;
+        },
+        gravatar: {mirror: 'https://cravatar.cn/avatar/', params: 'd=identicon'},
+      });
+    })();
+
+    // 留言板场景下邮箱无需用户填：发送前自动补一个由昵称派生的占位邮箱（同时决定头像种子）
+    const root = rootRef.current;
+    const onCaptureClick = (e) => {
+      const btn = e.target && e.target.closest ? e.target.closest('.atk-send-btn') : null;
+      if (!btn) return;
+      const emailEl = root.querySelector('.atk-email');
+      if (!emailEl || emailEl.value.trim()) return;
+      const nick = (root.querySelector('.atk-name') || {}).value || 'guest';
+      let h = 0;
+      for (let i = 0; i < nick.length; i++) h = (h * 31 + nick.charCodeAt(i)) >>> 0;
+      const fake = 'guest-' + h.toString(36) + '@guest.hicar.cool';
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(emailEl, fake);
+      emailEl.dispatchEvent(new Event('input', {bubbles: true}));
+      emailEl.dispatchEvent(new Event('change', {bubbles: true}));
+    };
+    if (root) root.addEventListener('click', onCaptureClick, true);
+
+    return () => {
+      cancelled = true;
+      if (root) root.removeEventListener('click', onCaptureClick, true);
+      if (artalkRef.current && artalkRef.current.destroy) artalkRef.current.destroy();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [artalkJs]);
+
+  const doSearch = async (e) => {
+    e.preventDefault();
+    const kw = q.trim();
+    if (!kw) {
+      setResults(null);
+      return;
+    }
+    setSearching(true);
+    try {
+      const url =
+        artalkServer() +
+        '/api/v2/comments?' +
+        new URLSearchParams({
+          site_name: SITE_NAME,
+          page_key: PAGE_KEY,
+          search: kw,
+          scope: 'page',
+          limit: '100',
+        }).toString();
+      const r = await fetch(url);
+      const d = await r.json();
+      setResults({q: kw, items: d.comments || [], count: d.count || 0});
+    } catch (err) {
+      setResults({q: kw, items: [], count: 0, error: true});
+    }
+    setSearching(false);
+  };
+
+  const randomNick = () => {
+    const name = pickNick(locale);
+    const root = rootRef.current;
+    if (!root) return;
+    const nickInput = root.querySelector('.atk-name') || [...root.querySelectorAll('input')].find((el) => /昵称|name|nick/i.test((el.placeholder || '') + ' ' + (el.getAttribute('aria-label') || '')));
+    if (!nickInput) return;
+    const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+    setter.call(nickInput, name);
+    nickInput.dispatchEvent(new Event('input', {bubbles: true}));
+    nickInput.dispatchEvent(new Event('change', {bubbles: true}));
+    nickInput.focus();
+  };
+
+  return (
+    <Layout title={translate({message: '留言板'})} description={translate({message: '说点什么，聊聊 HiCar 与车机体验'})}>
+      <link rel="stylesheet" href={artalkCss} />
+      <div className={styles.pageWrap}>
+        <div className="container">
+          <div className={styles.hero}>
+            <h1 className={styles.heroTitle}>
+              <Translate>留言板</Translate>
+            </h1>
+            <p className={styles.heroDesc}>
+              <Translate>说说你的 HiCar 体验、问题或建议，留言支持 Markdown 语法。</Translate>
+            </p>
+          </div>
+
+          <div className={styles.toolbar}>
+            <button type="button" className={styles.btn} onClick={randomNick}>
+              🎲 <Translate>随机昵称</Translate>
+            </button>
+            <form className={styles.searchForm} onSubmit={doSearch}>
+              <input
+                className={styles.searchInput}
+                type="search"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder={translate({message: '搜索留言和回复…'})}
+              />
+              <button type="submit" className={styles.btn} disabled={searching}>
+                <Translate>搜索</Translate>
+              </button>
+              {results && (
+                <button
+                  type="button"
+                  className={styles.btnGhost}
+                  onClick={() => {
+                    setQ('');
+                    setResults(null);
+                  }}>
+                  <Translate>清除</Translate>
+                </button>
+              )}
+            </form>
+          </div>
+
+          {results && (
+            <div className={styles.searchBox}>
+              <div className={styles.searchTitle}>
+                <Translate>搜索结果</Translate>：<code>{results.q}</code>
+                <span className={styles.searchCount}>
+                  {' '}
+                  · {results.count} <Translate>条</Translate>
+                </span>
+              </div>
+              {results.error ? (
+                <p className={styles.searchEmpty}><Translate>搜索失败，请稍后重试</Translate></p>
+              ) : results.items.length === 0 ? (
+                <p className={styles.searchEmpty}>
+                  <Translate>没有找到相关留言</Translate>
+                </p>
+              ) : (
+                <ul className={styles.searchList}>
+                  {results.items.map((c) => (
+                    <li key={c.id} className={styles.searchItem}>
+                      <span className={styles.searchNick}>{c.nick || '匿名'}</span>
+                      <span className={styles.searchDate}>{(c.date || '').slice(0, 16)}</span>
+                      <div className={styles.searchContent} dangerouslySetInnerHTML={{__html: c.content_marked || c.content}} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
+
+          <div className={styles.artalk} ref={rootRef} id="artalk-comments" />
+        </div>
+      </div>
+    </Layout>
+  );
+}

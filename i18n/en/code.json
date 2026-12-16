@@ -1554,5 +1554,29 @@
   },
   "下载页新增「下载HiCar模拟器」区块，提供 Windows / macOS 安装包下载，并附使用说明与教程入口": {
     "message": "Added a Download HiCar Simulator section to the download page, with Windows / macOS packages, a short description and a link to the guide"
+  },
+  "留言板": {
+    "message": "Guestbook"
+  },
+  "说点什么，聊聊 HiCar 与车机体验": {
+    "message": "Leave a message and talk about HiCar and in-car experiences"
+  },
+  "说说你的 HiCar 体验、问题或建议，留言支持 Markdown 语法。": {
+    "message": "Share your HiCar experience, questions or suggestions — messages support Markdown."
+  },
+  "随机昵称": {
+    "message": "Random nickname"
+  },
+  "搜索留言和回复…": {
+    "message": "Search messages and replies…"
+  },
+  "清除": {
+    "message": "Clear"
+  },
+  "没有找到相关留言": {
+    "message": "No matching messages found"
+  },
+  "搜索失败，请稍后重试": {
+    "message": "Search failed, please try again later"
   }
 }
