@@ -42,6 +42,7 @@ export default function Guestbook() {
   const rootRef = useRef(null);
   const [q, setQ] = useState('');
   const [ready, setReady] = useState(false);
+  const [lightbox, setLightbox] = useState(null);
   const [anonMode, setAnonMode] = useState(false);
   const [results, setResults] = useState(null);
   const [searching, setSearching] = useState(false);
@@ -169,16 +170,44 @@ export default function Guestbook() {
       fillPlaceholderEmail();
     };
     if (root) root.addEventListener('click', onCaptureClick, true);
+    const onImageClick = (e) => {
+      const img = e.target && e.target.closest ? e.target.closest('.atk-content img') : null;
+      if (img) {
+        e.preventDefault();
+        setLightbox(img.currentSrc || img.src);
+      }
+    };
+    if (root) root.addEventListener('click', onImageClick);
 
     return () => {
       cancelled = true;
       if (poll) clearInterval(poll);
       if (cleanupTheme) cleanupTheme();
       if (root) root.removeEventListener('click', onCaptureClick, true);
+      if (root) root.removeEventListener('click', onImageClick);
       if (artalkRef.current && artalkRef.current.destroy) artalkRef.current.destroy();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [artalkJs]);
+
+  // 搜索结果点击 → 滚到对应评论并高亮
+  const jumpToComment = (id) => {
+    const el = document.getElementById('atk-comment-' + id);
+    if (!el) return;
+    el.scrollIntoView({behavior: 'smooth', block: 'center'});
+    el.classList.add('gb-flash');
+    setTimeout(() => el.classList.remove('gb-flash'), 1800);
+  };
+
+  // 灯箱：Esc 关闭
+  useEffect(() => {
+    if (!lightbox) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setLightbox(null);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [lightbox]);
 
   const switchToLogin = () => {
     try {
@@ -307,7 +336,7 @@ export default function Guestbook() {
               ) : (
                 <ul className={styles.searchList}>
                   {results.items.map((c) => (
-                    <li key={c.id} className={styles.searchItem}>
+                    <li key={c.id} className={styles.searchItem} role="button" tabIndex={0} title="点击跳转到该留言" onClick={() => jumpToComment(c.id)}>
                       <span className={styles.searchNick}>{c.nick || '匿名'}</span>
                       <span className={styles.searchDate}>{(c.date || '').slice(0, 16)}</span>
                       <div className={styles.searchContent} dangerouslySetInnerHTML={{__html: c.content_marked || c.content}} />
@@ -331,6 +360,12 @@ export default function Guestbook() {
             </div>
           )}
           <div className={styles.artalk} ref={rootRef} id="artalk-comments" />
+          {lightbox && (
+            <div className={styles.lightbox} onClick={() => setLightbox(null)} title="点击任意处关闭（Esc）">
+              <span className={styles.lightboxClose} aria-hidden="true">✕</span>
+              <img src={lightbox} alt="" />
+            </div>
+          )}
         </div>
       </div>
     </Layout>

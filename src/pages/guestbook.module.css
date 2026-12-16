@@ -239,3 +239,61 @@
 :global(#artalk-comments) :global(.atk-list-footer) :global(.gb-avatar-credit) a:hover {
   text-decoration: underline;
 }
+
+/* 搜索结果可点击跳转 */
+.searchItem {
+  cursor: pointer;
+}
+
+.searchItem:hover {
+  background: var(--ifm-color-emphasis-100);
+}
+
+/* 跳转高亮 */
+:global(.gb-flash) {
+  box-shadow: 0 0 0 3px var(--ifm-color-primary);
+  border-radius: 6px;
+  transition: box-shadow 0.4s ease;
+}
+
+/* 评论图片可点放大 */
+:global(#artalk-comments) :global(.atk-content) img {
+  cursor: zoom-in;
+}
+
+/* 图片灯箱 */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.85);
+  cursor: zoom-out;
+  padding: 2rem;
+}
+
+.lightbox img {
+  max-width: 92vw;
+  max-height: 92vh;
+  object-fit: contain;
+  border-radius: 6px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+}
+
+.lightboxClose {
+  position: fixed;
+  top: 1rem;
+  right: 1.25rem;
+  color: #fff;
+  font-size: 1.8rem;
+  line-height: 1;
+  opacity: 0.85;
+  cursor: pointer;
+  user-select: none;
+}
+
+.lightboxClose:hover {
+  opacity: 1;
+}
