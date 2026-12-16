@@ -98,11 +98,28 @@ export default function Guestbook() {
         artalkRef.current.on('mounted', () => setReady(true));
       }
       setTimeout(() => setReady(true), 4000);
+    // 匿名留言无需填写邮箱：给空的 .atk-email 预填占位邮箱（由昵称派生，同时决定 Gravatar 种子）
+    const fillPlaceholderEmail = (forceNick) => {
+      const root = rootRef.current;
+      if (!root) return;
+      const emailEl = root.querySelector('.atk-email') || root.querySelector('input[type=email]');
+      if (!emailEl || emailEl.value.trim()) return;
+      const nick = forceNick || (root.querySelector('.atk-name') || {}).value || 'guest';
+      let h = 0;
+      for (let i = 0; i < nick.length; i++) h = (h * 31 + nick.charCodeAt(i)) >>> 0;
+      const fake = 'guest-' + h.toString(36) + '@guest.hicar.cool';
+      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setter.call(emailEl, fake);
+      emailEl.dispatchEvent(new Event('input', {bubbles: true}));
+      emailEl.dispatchEvent(new Event('change', {bubbles: true}));
+    };
+
       // 匿名模式检测：.atk-name 昵称框可见 = 匿名留言状态
       poll = setInterval(() => {
         const el = rootRef.current && rootRef.current.querySelector('.atk-name');
         const vis = !!el && el.offsetParent !== null;
         setAnonMode((prev) => (prev === vis ? prev : vis));
+        if (vis) fillPlaceholderEmail();
       }, 400);
     })();
 
@@ -111,16 +128,7 @@ export default function Guestbook() {
     const onCaptureClick = (e) => {
       const btn = e.target && e.target.closest ? e.target.closest('.atk-send-btn') : null;
       if (!btn) return;
-      const emailEl = root.querySelector('.atk-email');
-      if (!emailEl || emailEl.value.trim()) return;
-      const nick = (root.querySelector('.atk-name') || {}).value || 'guest';
-      let h = 0;
-      for (let i = 0; i < nick.length; i++) h = (h * 31 + nick.charCodeAt(i)) >>> 0;
-      const fake = 'guest-' + h.toString(36) + '@guest.hicar.cool';
-      const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
-      setter.call(emailEl, fake);
-      emailEl.dispatchEvent(new Event('input', {bubbles: true}));
-      emailEl.dispatchEvent(new Event('change', {bubbles: true}));
+      fillPlaceholderEmail();
     };
     if (root) root.addEventListener('click', onCaptureClick, true);
 
@@ -172,6 +180,14 @@ export default function Guestbook() {
     nickInput.dispatchEvent(new Event('input', {bubbles: true}));
     nickInput.dispatchEvent(new Event('change', {bubbles: true}));
     nickInput.focus();
+    // 换成新昵称后，占位邮箱也随之换（更自然）
+    const emailEl = root.querySelector('.atk-email') || root.querySelector('input[type=email]');
+    if (emailEl) {
+      const setterE = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
+      setterE.call(emailEl, '');
+      emailEl.dispatchEvent(new Event('input', {bubbles: true}));
+      fillPlaceholderEmail(name);
+    }
   };
 
   return (
