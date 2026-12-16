@@ -1578,5 +1578,8 @@
   },
   "搜索失败，请稍后重试": {
     "message": "Search failed, please try again later"
+  },
+  "新增「留言板」页面：随机昵称与头像、嵌套回复、支持 Markdown 的留言与搜索": {
+    "message": "Added a Guestbook page: random nicknames and avatars, nested replies, and Markdown messages with search"
   }
 }

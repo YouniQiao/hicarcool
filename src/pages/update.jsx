@@ -16,6 +16,16 @@ export default function ContentUpdates() {
 
   const updates = [
     {
+      date: "2026-12-16",
+      items: [
+        {
+          text: translate({message: "新增「留言板」页面：随机昵称与头像、嵌套回复、支持 Markdown 的留言与搜索"}),
+          link: "/guestbook",
+          category: "网站页面"
+        },
+      ]
+    },
+    {
       date: "2026-12-08",
       items: [
         {
