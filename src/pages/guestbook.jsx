@@ -141,6 +141,15 @@ export default function Guestbook() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [artalkJs]);
 
+  const switchToLogin = () => {
+    try {
+      localStorage.removeItem('ArtalkUser');
+    } catch (e) {
+      /* ignore */
+    }
+    window.location.reload();
+  };
+
   const doSearch = async (e) => {
     e.preventDefault();
     const kw = q.trim();
@@ -206,9 +215,14 @@ export default function Guestbook() {
 
           <div className={styles.toolbar}>
             {anonMode && (
-              <button type="button" className={styles.btn} onClick={randomNick}>
-                🎲 <Translate>随机昵称</Translate>
-              </button>
+              <>
+                <button type="button" className={styles.btn} onClick={randomNick}>
+                  🎲 <Translate>随机昵称</Translate>
+                </button>
+                <button type="button" className={styles.btnGhost} onClick={switchToLogin}>
+                  <Translate>账号登录</Translate>
+                </button>
+              </>
             )}
             <form className={styles.searchForm} onSubmit={doSearch}>
               <input

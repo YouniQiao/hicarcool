@@ -1584,5 +1584,8 @@
   },
   "留言区加载中，马上就好…": {
     "message": "Loading the guestbook, one moment…"
+  },
+  "账号登录": {
+    "message": "Sign in"
   }
 }
