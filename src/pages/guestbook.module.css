@@ -213,3 +213,20 @@
   font-size: 0.9rem;
   color: var(--ifm-color-emphasis-700);
 }
+
+/* 头像署名（gravatar.cn 链接） */
+.credit {
+  margin: 1rem 0 0;
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--ifm-color-emphasis-600);
+}
+
+.credit a {
+  color: var(--ifm-color-primary);
+  text-decoration: none;
+}
+
+.credit a:hover {
+  text-decoration: underline;
+}

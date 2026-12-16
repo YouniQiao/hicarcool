@@ -120,6 +120,18 @@ export default function Guestbook() {
         const vis = !!el && el.offsetParent !== null;
         setAnonMode((prev) => (prev === vis ? prev : vis));
         if (vis) fillPlaceholderEmail();
+        // 从「账号登录」切回来 → 自动弹出登录弹窗
+        try {
+          if (sessionStorage.getItem('gbOpenLogin') === '1') {
+            const loginBtn = [...rootRef.current.querySelectorAll('button')].find((b) => b.textContent.trim() === '登录');
+            if (loginBtn) {
+              sessionStorage.removeItem('gbOpenLogin');
+              loginBtn.click();
+            }
+          }
+        } catch (e) {
+          /* ignore */
+        }
       }, 400);
     })();
 
@@ -144,6 +156,7 @@ export default function Guestbook() {
   const switchToLogin = () => {
     try {
       localStorage.removeItem('ArtalkUser');
+      sessionStorage.setItem('gbOpenLogin', '1');
     } catch (e) {
       /* ignore */
     }
@@ -209,7 +222,7 @@ export default function Guestbook() {
               <Translate>留言板</Translate>
             </h1>
             <p className={styles.heroDesc}>
-              <Translate>说说你的 HiCar 体验、问题或建议，留言支持 Markdown 语法。</Translate>
+              <Translate>说说你的 HiCar 体验、问题或建议。</Translate>
             </p>
           </div>
 
@@ -291,6 +304,12 @@ export default function Guestbook() {
             </div>
           )}
           <div className={styles.artalk} ref={rootRef} id="artalk-comments" />
+          <p className={styles.credit}>
+            <Translate>头像 by</Translate>{' '}
+            <a href="https://gravatar.cn" target="_blank" rel="noopener noreferrer">
+              gravatar.cn
+            </a>
+          </p>
         </div>
       </div>
     </Layout>

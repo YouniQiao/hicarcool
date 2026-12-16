@@ -1561,9 +1561,6 @@
   "说点什么，聊聊 HiCar 与车机体验": {
     "message": "Leave a message and talk about HiCar and in-car experiences"
   },
-  "说说你的 HiCar 体验、问题或建议，留言支持 Markdown 语法。": {
-    "message": "Share your HiCar experience, questions or suggestions — messages support Markdown."
-  },
   "随机昵称": {
     "message": "Random nickname"
   },
@@ -1587,5 +1584,11 @@
   },
   "账号登录": {
     "message": "Sign in"
+  },
+  "说说你的 HiCar 体验、问题或建议。": {
+    "message": "Share your HiCar experience, questions or suggestions."
+  },
+  "头像 by": {
+    "message": "Avatars by"
   }
 }
