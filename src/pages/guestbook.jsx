@@ -4,6 +4,7 @@ import useDocusaurusContext from '@docusaurus/useDocusaurusContext';
 import useBaseUrl from '@docusaurus/useBaseUrl';
 import Translate, {translate} from '@docusaurus/Translate';
 import styles from './guestbook.module.css';
+import artalkI18n from './artalk-i18n.json';
 
 const SITE_NAME = 'hicar.cool 留言板';
 const PAGE_KEY = '/guestbook';
@@ -40,6 +41,8 @@ export default function Guestbook() {
   const artalkRef = useRef(null);
   const rootRef = useRef(null);
   const [q, setQ] = useState('');
+  const [ready, setReady] = useState(false);
+  const [anonMode, setAnonMode] = useState(false);
   const [results, setResults] = useState(null);
   const [searching, setSearching] = useState(false);
 
@@ -48,6 +51,7 @@ export default function Guestbook() {
 
   useEffect(() => {
     let cancelled = false;
+    let poll = null;
     const loadScript = (src) =>
       new Promise((res, rej) => {
         if (document.querySelector(`script[src="${src}"]`)) return res();
@@ -68,7 +72,10 @@ export default function Guestbook() {
         pageTitle: 'Guestbook',
         site: SITE_NAME,
         server: artalkServer(),
-        locale: locale === 'en' ? 'en' : 'zh-CN',
+        locale: {
+          ...(locale === 'en' ? artalkI18n.en : artalkI18n['zh-CN']),
+          skipVerify: locale === 'en' ? 'Comment anonymously' : '匿名留言',
+        },
         darkMode: 'auto',
         versionCheck: false,
         placeholder: locale === 'en' ? 'Say something… (Markdown supported)' : '说点什么吧…（支持 Markdown）',
@@ -86,6 +93,17 @@ export default function Guestbook() {
         },
         gravatar: {mirror: 'https://cravatar.cn/avatar/', params: 'd=identicon'},
       });
+      // 挂件渲染完成 → 关掉 loading
+      if (artalkRef.current && artalkRef.current.on) {
+        artalkRef.current.on('mounted', () => setReady(true));
+      }
+      setTimeout(() => setReady(true), 4000);
+      // 匿名模式检测：.atk-name 昵称框可见 = 匿名留言状态
+      poll = setInterval(() => {
+        const el = rootRef.current && rootRef.current.querySelector('.atk-name');
+        const vis = !!el && el.offsetParent !== null;
+        setAnonMode((prev) => (prev === vis ? prev : vis));
+      }, 400);
     })();
 
     // 留言板场景下邮箱无需用户填：发送前自动补一个由昵称派生的占位邮箱（同时决定头像种子）
@@ -108,6 +126,7 @@ export default function Guestbook() {
 
     return () => {
       cancelled = true;
+      if (poll) clearInterval(poll);
       if (root) root.removeEventListener('click', onCaptureClick, true);
       if (artalkRef.current && artalkRef.current.destroy) artalkRef.current.destroy();
     };
@@ -170,9 +189,11 @@ export default function Guestbook() {
           </div>
 
           <div className={styles.toolbar}>
-            <button type="button" className={styles.btn} onClick={randomNick}>
-              🎲 <Translate>随机昵称</Translate>
-            </button>
+            {anonMode && (
+              <button type="button" className={styles.btn} onClick={randomNick}>
+                🎲 <Translate>随机昵称</Translate>
+              </button>
+            )}
             <form className={styles.searchForm} onSubmit={doSearch}>
               <input
                 className={styles.searchInput}
@@ -227,6 +248,18 @@ export default function Guestbook() {
             </div>
           )}
 
+          {!ready && (
+            <div className={styles.loading}>
+              <div className={styles.loadingDots}>
+                <span />
+                <span />
+                <span />
+              </div>
+              <p className={styles.loadingText}>
+                <Translate>留言区加载中，马上就好…</Translate>
+              </p>
+            </div>
+          )}
           <div className={styles.artalk} ref={rootRef} id="artalk-comments" />
         </div>
       </div>

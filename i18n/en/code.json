@@ -1581,5 +1581,8 @@
   },
   "新增「留言板」页面：随机昵称与头像、嵌套回复、支持 Markdown 的留言与搜索": {
     "message": "Added a Guestbook page: random nicknames and avatars, nested replies, and Markdown messages with search"
+  },
+  "留言区加载中，马上就好…": {
+    "message": "Loading the guestbook, one moment…"
   }
 }
