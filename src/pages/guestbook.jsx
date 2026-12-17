@@ -54,6 +54,7 @@ export default function Guestbook() {
     let cancelled = false;
     let poll = null;
     let cleanupTheme = null;
+    let rafId = null;
     const loadScript = (src) =>
       new Promise((res, rej) => {
         if (document.querySelector(`script[src="${src}"]`)) return res();
@@ -95,11 +96,39 @@ export default function Guestbook() {
         },
         gravatar: {mirror: 'https://www.gravatar.cn/avatar/', params: 'd=identicon'},
       });
-      // 挂件渲染完成 → 关掉 loading
+      // 评论真的渲染出来才关 loading：
+      //（mounted 太早 → 编辑器有、评论区空 ✗；list-loaded 也早 ~150ms，DOM 还没建 ✗）
+      let listLoaded = false;
+      let done = false;
+      const finishLoading = () => {
+        if (done) return;
+        done = true;
+        setReady(true);
+      };
       if (artalkRef.current && artalkRef.current.on) {
-        artalkRef.current.on('mounted', () => setReady(true));
+        artalkRef.current.on('list-failed', finishLoading);
+        artalkRef.current.on('list-loaded', () => {
+          listLoaded = true;
+        });
       }
-      setTimeout(() => setReady(true), 4000);
+      // 不看事件（都比真实 DOM 早 ✗），直接盯 DOM：
+      //   有 .atk-comment → 放行  |  列表已加载且 0 条 → 空状态文案出现 → 放行
+      const rafLoop = () => {
+        if (cancelled || done) return;
+        const root = rootRef.current;
+        if (
+          root &&
+          (root.querySelector('.atk-comment') ||
+            (listLoaded && root.querySelector('.atk-list-no-comment')))
+        ) {
+          finishLoading();
+          return;
+        }
+        rafId = requestAnimationFrame(rafLoop);
+      };
+      rafId = requestAnimationFrame(rafLoop);
+      // 兜底：6s 还没好也放出来（避免卡死在 loading）
+      setTimeout(finishLoading, 6000);
 
       // 同步 Docusaurus 主题切换 → 挂件（darkMode:'auto' 只认系统 prefers-color-scheme ✗，不认 data-theme ✗）
       const syncDark = () => {
@@ -182,6 +211,7 @@ export default function Guestbook() {
     return () => {
       cancelled = true;
       if (poll) clearInterval(poll);
+      if (rafId) cancelAnimationFrame(rafId);
       if (cleanupTheme) cleanupTheme();
       if (root) root.removeEventListener('click', onCaptureClick, true);
       if (root) root.removeEventListener('click', onImageClick);
