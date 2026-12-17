@@ -16,6 +16,16 @@ export default function ContentUpdates() {
 
   const updates = [
     {
+      date: "2026-12-17",
+      items: [
+        {
+          text: translate({message: "Next HiCar版本更新至7.0.3.305正式版本"}),
+          link: "/download",
+          category: "版本更新"
+        },
+      ]
+    },
+    {
       date: "2026-12-16",
       items: [
         {

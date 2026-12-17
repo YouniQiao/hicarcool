@@ -1590,5 +1590,11 @@
   },
   "头像 by": {
     "message": "Avatars by"
+  },
+  "1.修复部分已知问题。": {
+    "message": "1. Fixed some known issues."
+  },
+  "Next HiCar版本更新至7.0.3.305正式版本": {
+    "message": "Next HiCar updated to 7.0.3.305 (Stable Version)"
   }
 }
