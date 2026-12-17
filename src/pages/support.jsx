@@ -16,18 +16,40 @@ import styles from './support.module.css';
 const DEFAULT_API = 'https://api.hicar.club';
 const RESULT_STEP = 100;
 
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+/** fetch JSON + 自动重试（边缘网络抖动 / 偶发 Failed to fetch 自愈） */
+async function fetchJson(url, tries = 3) {
+  let lastErr = null;
+  for (let i = 0; i < tries; i += 1) {
+    try {
+      const r = await fetch(url);
+      if (!r.ok) throw new Error('HTTP ' + r.status);
+      return await r.json();
+    } catch (e) {
+      lastErr = e;
+      if (i < tries - 1) await sleep(400 * (i + 1));
+    }
+  }
+  throw lastErr;
+}
+
 async function fetchSearch(api, ver) {
   // 数据版本做 URL 指纹：每月新版自动是新 URL（可放心长缓存），旧版不会被 force-cache 卡住
   const q = ver ? '?v=' + encodeURIComponent(ver) : '';
   // 优先明文（nginx 会 gzip），旧版本数据只有 .gz 时用 DecompressionStream 解
-  try {
-    const r = await fetch(api + '/v1/search.json' + q);
-    if (r.ok) return await r.json();
-  } catch (e) {
-    /* fallthrough */
+  let lastErr = null;
+  for (let i = 0; i < 3; i += 1) {
+    try {
+      const r = await fetch(api + '/v1/search.json' + q);
+      if (r.ok) return await r.json();
+    } catch (e) {
+      lastErr = e;
+      if (i < 2) await sleep(400 * (i + 1));
+    }
   }
   const r2 = await fetch(api + '/v1/search.json.gz' + q);
-  if (!r2.ok) throw new Error('search index unavailable');
+  if (!r2.ok) throw lastErr || new Error('search index unavailable');
   if (typeof DecompressionStream === 'undefined') {
     throw new Error('browser does not support gzip decompression');
   }
@@ -86,11 +108,10 @@ export default function SupportPage() {
     let alive = true;
     (async () => {
       try {
-        // 第一步：品牌树 + 元信息（小，约 200KB gzip）——先让页面和品牌/车系选择可用
-        const [m, b] = await Promise.all([
-          fetch(base + '/v1/meta.json').then((r) => r.json()),
-          fetch(base + '/v1/brands.json').then((r) => r.json()),
-        ]);
+        // 第一步：先拿 meta（~2KB，几十毫秒）→ 用 data_version 给后面的数据带 ?v= 指纹（可永久缓存）
+        const m = await fetchJson(base + '/v1/meta.json');
+        const qv = m && m.data_version ? '?v=' + encodeURIComponent(m.data_version) : '';
+        const b = await fetchJson(base + '/v1/brands.json' + qv);
         if (!alive) return;
         setMeta(m);
         setProtos((m.protocols || []).filter((p) => p.code));
