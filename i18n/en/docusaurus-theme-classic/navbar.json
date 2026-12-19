@@ -72,5 +72,8 @@
   },
   "item.label.留言板": {
     "message": "Guestbook"
+  },
+  "item.label.开发者站点": {
+    "message": "Developer Site"
   }
 }
