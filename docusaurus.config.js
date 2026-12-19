@@ -255,7 +255,11 @@ const config = {
               },
               {
                 label: '支持的应用',
-                href: 'https://developer.huawei.com/consumer/cn/doc/development/HiCar-Guides/available-apps-0000001180830678',
+                href: 'https://consumer.huawei.com/cn/phones/hicar/available-apps/',
+              },
+              {
+                label: '开发者站点',
+                href: 'https://developer.huawei.com/consumer/cn/doc/HiCar-Guides/service-introduction-0000001051010895',
               },
             ],
           },
